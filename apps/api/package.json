@@ -1,0 +1,31 @@
+{
+  "name": "@kiva/api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Legacy Hono backend retained for reference; the active Kiva API is implemented in Go at apps/api-go.",
+  "scripts": {
+    "legacy:test": "bun test tests",
+    "legacy:check:payments": "bun run --env-file=../../.env scripts/check-payment-readiness.ts",
+    "legacy:dev": "bun run --env-file=../../.env --hot src/index.ts",
+    "legacy:build": "bun build src/index.ts --outdir dist --target bun",
+    "legacy:type-check": "tsc --noEmit",
+    "legacy:start": "bun run dist/index.js"
+  },
+  "dependencies": {
+    "hono": "^4.7.0",
+    "zod": "^3.23.0",
+    "@hono/zod-validator": "^0.4.0",
+    "@kiva/db": "workspace:*",
+    "@kiva/types": "workspace:*",
+    "@upstash/redis": "^1.34.0",
+    "@upstash/ratelimit": "^2.0.0",
+    "openai": "^4.70.0",
+    "@supabase/supabase-js": "^2.49.0",
+    "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/bun": "latest",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["bun"],
+    "outDir": "dist",
+    "rootDir": "src",
+    "noEmit": true
+  }
+}

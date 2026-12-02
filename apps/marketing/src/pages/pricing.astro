@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+const plans = [
+  { name: 'Free', price: 'Rp 0', description: 'Cocok untuk mencoba Kiva dan bisnis kecil yang baru mulai.', href: 'https://app.kivaai.site/register', action: 'Mulai Gratis', features: [['100', 'pesan/bulan', true], ['50', 'aksi agent', true], ['20', 'produk', true], ['5', 'dokumen knowledge base', true], ['', 'Custom branding', false], ['', 'Priority support', false]] },
+  { name: 'Starter', price: 'Rp 299k', description: 'Pilihan tepat untuk toko yang sedang berkembang.', href: 'https://app.kivaai.site/register?plan=starter', action: 'Pilih Paket', features: [['1.000', 'pesan/bulan', true], ['500', 'aksi agent', true], ['100', 'produk', true], ['20', 'dokumen knowledge base', true], ['', 'Custom branding', false], ['', 'Priority support', false]] },
+  { name: 'Pro', price: 'Rp 899k', description: 'Bagi toko online dengan volume tinggi yang butuh kustomisasi.', href: 'https://app.kivaai.site/register?plan=pro', action: 'Pilih Paket', featured: true, features: [['5.000', 'pesan/bulan', true], ['2.500', 'aksi agent', true], ['500', 'produk', true], ['50', 'dokumen knowledge base', true], ['', 'Custom branding', true], ['', 'Priority support', false]] },
+  { name: 'Enterprise', price: 'Rp 2.499k', description: 'Solusi tanpa batas untuk skala raksasa.', href: 'https://app.kivaai.site/register?plan=enterprise', action: 'Pilih Paket', features: [['25.000', 'pesan/bulan', true], ['10.000', 'aksi agent', true], ['2.000', 'produk', true], ['Unlimited', 'dokumen', true], ['', 'Custom branding', true], ['', 'Priority support', true]] },
+];
+---
+<BaseLayout title="Harga | Kiva" description="Pilih paket berlangganan Kiva yang sesuai dengan ukuran bisnis Anda. Mulai dari gratis hingga enterprise.">
+  <Header />
+  <main class="flex-1 pb-24" style="color:#222222">
+    <div class="pt-24 pb-16 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">Harga yang Transparan</h1>
+      <p class="text-xl max-w-2xl mx-auto" style="color:#6a6a6a">Skala bisnis Anda dengan harga yang dapat diprediksi. Tidak ada biaya tersembunyi.</p>
+    </div>
+    <div class="container mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+        {plans.map((plan) => (
+          <div class:list={['border rounded-3xl p-8 flex flex-col', plan.featured ? 'relative transform md:-translate-y-4' : 'transition-colors hover:border-[#c2c2c2]']} style={`background:${plan.featured ? '#fff0f3' : '#ffffff'};border-color:${plan.featured ? '#ff385c' : '#dddddd'};${plan.featured ? 'box-shadow:0 0 30px rgba(255,56,92,.15)' : ''}`}>
+            {plan.featured && <div class="absolute -top-4 left-1/2 -translate-x-1/2 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider" style="background:#ff385c">Populer</div>}
+            <h3 class="text-xl font-semibold mb-2">{plan.name}</h3>
+            <div class="mb-6"><span class="text-4xl font-bold">{plan.price}</span><span style="color:#6a6a6a">/ bulan</span></div>
+            <p class="text-sm mb-8 h-10" style="color:#6a6a6a">{plan.description}</p>
+            <a href={plan.href} class:list={['w-full text-center py-3 px-6 rounded-xl font-medium transition-colors mb-8', plan.featured ? 'text-white shadow-lg bg-[#ff385c] hover:bg-[#e00b41]' : 'border hover:bg-[#f7f7f7]']} style={plan.featured ? 'box-shadow:0 10px 15px -3px rgba(255,56,92,.25);color:#ffffff' : 'border-color:#dddddd;color:#222222'}>{plan.action}</a>
+            <div class="flex flex-col gap-4 text-sm mt-auto">
+              {plan.features.map(([amount, label, included]) => (
+                <div class:list={['flex items-center gap-3', !included && 'opacity-60']} style={!included ? 'color:#6a6a6a' : ''}>
+                  <span class="font-bold" style={`color:${included ? '#24734a' : '#929292'}`}>{included ? '✓' : '✗'}</span>
+                  <span>{amount && <strong>{amount}</strong>}{amount ? ' ' : ''}{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

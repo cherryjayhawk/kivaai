@@ -1,0 +1,43 @@
+---
+title: Products API
+description: CRUD endpoints untuk manajemen produk.
+---
+
+Gunakan API ini untuk mengelola katalog produk toko Anda. API ini membutuhkan autentikasi Dashboard (Supabase JWT).
+
+### Endpoints
+
+- `GET /v1/dashboard/products`
+  Mendapatkan daftar produk. Mendukung paginasi.
+  
+- `POST /v1/dashboard/products`
+  Membuat produk baru.
+
+- `PATCH /v1/dashboard/products/:id`
+  Memperbarui data produk berdasarkan ID.
+
+- `DELETE /v1/dashboard/products/:id`
+  Menghapus produk berdasarkan ID.
+
+### Skema Produk
+
+Data produk memiliki struktur berikut:
+
+```json
+{
+  "name": "Nama Produk",
+  "sku": "SKU-123",
+  "description": "Deskripsi produk...",
+  "price": 100000,
+  "compare_at_price": 150000,
+  "category": "Elektronik",
+  "stock_quantity": 50,
+  "images": [
+    "https://example.com/image1.jpg"
+  ],
+  "attributes": {
+    "warna": "Merah",
+    "ukuran": "L"
+  }
+}
+```

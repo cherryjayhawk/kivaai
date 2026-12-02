@@ -1,0 +1,53 @@
+---
+title: Widget Integration
+description: Panduan memasang widget chat Kiva di situs Anda.
+---
+
+Anda dapat menambahkan widget chat Kiva dengan mudah ke dalam situs web HTML Anda.
+
+### Embed Snippet
+
+Sisipkan tag `<script>` berikut sebelum tag penutup `</body>`:
+
+```html
+<script 
+  src="https://cdn.kiva.id/widget/v1/loader.js" 
+  data-api-key="pk_live_YOUR_API_KEY" 
+  data-launcher-position="bottom-right"
+  data-primary-color="#e94362"
+  async 
+  defer
+></script>
+```
+
+#### Konfigurasi Atribut Data
+- `data-api-key` **(wajib)**: API Key publik Anda.
+- `data-launcher-position`: Posisi tombol chat di layar (`bottom-right` atau `bottom-left`). Default: `bottom-right`.
+- `data-primary-color`: Warna tema utama widget dalam format HEX (contoh: `#e94362`).
+
+### Isolasi dan Keamanan
+Widget dimuat di dalam sebuah `iframe` terisolasi dengan atribut `sandbox` yang ketat untuk memastikan tidak ada intervensi CSS atau JavaScript dari situs utama yang mengganggu fungsionalitas widget.
+
+### Interaksi dengan Halaman Utama (Host)
+Widget mengirimkan pesan komunikasi ke halaman utama melalui `postMessage`. Anda dapat mendengarkan kejadian (events) seperti saat lead berhasil didapatkan atau pesanan selesai dibuat.
+
+#### Contoh Listener
+```javascript
+window.addEventListener('message', (e) => {
+  // Pastikan origin berasal dari Kiva
+  if (e.origin !== 'https://widget.kiva.id') return;
+
+  const eventData = e.data;
+  
+  if (eventData.event === 'LEAD_CAPTURED') {
+    console.log('Lead baru:', eventData.payload.contactId);
+  }
+
+  if (eventData.event === 'ORDER_COMPLETED') {
+    console.log('Pesanan berhasil:', eventData.payload.orderId);
+    // Contoh untuk Google Analytics:
+    // gtag('event', 'purchase', { transaction_id: eventData.payload.orderId });
+  }
+});
+```
+

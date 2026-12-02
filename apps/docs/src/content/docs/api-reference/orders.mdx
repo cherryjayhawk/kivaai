@@ -1,0 +1,30 @@
+---
+title: Orders API
+description: Endpoints untuk manajemen pesanan.
+---
+
+API ini memungkinkan Anda untuk melihat dan mengelola pesanan pelanggan. Membutuhkan autentikasi Dashboard.
+
+### Endpoints
+
+- `GET /v1/dashboard/orders`
+  Mendapatkan daftar pesanan. Mendukung paginasi dan filter berdasarkan status.
+
+- `GET /v1/dashboard/orders/:id`
+  Mendapatkan detail dari suatu pesanan spesifik.
+
+- `PATCH /v1/dashboard/orders/:id`
+  Memperbarui status pesanan (misalnya dari `paid` menjadi `shipped`).
+
+- `GET /v1/dashboard/orders/analytics`
+  Mendapatkan statistik pendapatan dan jumlah pesanan.
+
+### Status Pesanan
+
+Pesanan dapat memiliki salah satu status berikut:
+- `pending`: Menunggu pembayaran.
+- `paid`: Pembayaran berhasil.
+- `shipped`: Pesanan sedang dikirim.
+- `delivered`: Pesanan sudah diterima.
+- `cancelled`: Pesanan dibatalkan.
+- `refunded`: Pembayaran dikembalikan.

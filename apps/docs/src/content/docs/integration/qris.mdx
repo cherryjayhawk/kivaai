@@ -1,0 +1,106 @@
+---
+title: QRIS Checkout
+description: Alur QRIS dinamis, konfirmasi pembayaran, dan pengujian Midtrans.
+---
+
+Kiva menggunakan **Midtrans Core API** untuk checkout QRIS dinamis. Nominal ditentukan server dari katalog, lalu Midtrans menerbitkan QR untuk satu order. Alur ini tidak menggunakan token Snap. Snap merupakan integrasi terpisah untuk billing langganan Kiva.
+
+Implementasi API aktif ada di `apps/api-go`. Folder `apps/api` berisi implementasi Hono lama dan bukan bagian dari runtime atau prosedur operasional saat ini.
+
+### Alur transaksi
+
+1. Pelanggan menambahkan produk ke keranjang dan meminta checkout QRIS.
+2. Endpoint checkout dan tool AI menjalankan layanan checkout yang sama.
+3. Database mengunci keranjang, memvalidasi jumlah dan harga katalog, mencadangkan stok, lalu menyimpan snapshot order.
+4. Server mengirim `POST /v2/charge` dengan `payment_type: "qris"`, `qris.acquirer: "gopay"`, order ID unik, dan nominal Rupiah.
+5. Widget menampilkan URL gambar dari action `generate-qr-code-v2` (format berbingkai ASPI), atau `generate-qr-code` bila v2 tidak tersedia.
+6. Server memeriksa status melalui Midtrans. Hanya konfirmasi pembayaran yang cocok dengan order, nominal, mata uang, dan transaction ID yang dapat menyelesaikan order.
+7. Status order, konversi keranjang, dan pencatatan pembayaran disimpan dalam satu transaksi database.
+
+Kontrak request dan gambar QR mengikuti [referensi QRIS Midtrans](https://docs.midtrans.com/reference/qris). Batas nominal transaksi mengikuti [ketentuan QRIS Bank Indonesia](https://www.bi.go.id/id/fungsi-utama/sistem-pembayaran/ritel/kanal-layanan/QRIS/default.aspx).
+
+### Endpoint widget
+
+Semua endpoint berikut memerlukan JWT widget dan hanya dapat mengakses order milik tenant **dan sesi pembeli** yang sama.
+
+| Endpoint                       | Fungsi                                                |
+| ------------------------------ | ----------------------------------------------------- |
+| `POST /v1/checkout`            | Buat atau lanjutkan pembayaran QRIS keranjang aktif   |
+| `POST /v1/qris/generate`       | Ambil atau pulihkan QR untuk `orderId` yang sudah ada |
+| `GET /v1/qris/status/:orderId` | Rekonsiliasi status dengan Midtrans                   |
+| `PATCH /v1/cart`               | Ubah jumlah berdasarkan `sku` dan `quantity`          |
+
+Contoh body checkout:
+
+```json
+{ "paymentType": "qris" }
+```
+
+Respons checkout memiliki `orderId`, `amount`, `qrUrl`, `expiresAt`, `status`, dan `transactionStatus`. Metode pembayaran selain QRIS ditolak oleh endpoint ini.
+
+### Status dan kedaluwarsa
+
+| Status API Kiva | Makna                                                     |
+| --------------- | --------------------------------------------------------- |
+| `pending`       | Menunggu pembayaran                                       |
+| `paid`          | Pembayaran sudah dikonfirmasi; stok tidak dikurangi ulang |
+| `expired`       | Midtrans menyatakan `expire`; stok reservasi dilepas      |
+| `cancelled`     | Midtrans menyatakan `cancel` atau `deny`                  |
+| `refunded`      | Midtrans menyatakan refund penuh                          |
+
+Widget melakukan polling berurutan setiap 3 detik; endpoint membatasi satu pemeriksaan per order per 3 detik. Request lambat tidak menumpuk. Gangguan jaringan menampilkan pemberitahuan dan polling dicoba kembali.
+
+Masa berlaku diminta selama 15 menit dari waktu order. Timestamp Midtrans tanpa zona waktu diperlakukan sebagai WIB (UTC+7). Widget mengikuti deadline server; hitung mundur tidak diulang saat komponen dibuka lagi. Ketika timer habis, gambar QR disembunyikan tetapi status tetap diperiksa agar settlement yang terlambat diterima tidak dianggap gagal.
+
+Lihat [Custom Expiry Object](https://docs.midtrans.com/reference/custom-expiry-object) dan [Get Transaction Status](https://docs.midtrans.com/reference/get-transaction-status).
+
+### Retry dan konfirmasi server
+
+Mengulangi checkout yang masih pending memakai order ID yang sama. Timeout charge tidak langsung membatalkan order karena pembayaran mungkin sudah terbentuk di Midtrans. Server mencoba GET Status untuk memulihkan hasilnya.
+
+Checkout baru setelah gagal hanya dibuat sesudah status terminal dikonfirmasi. Order tanpa transaction ID dapat dibatalkan dan reservasinya dilepas jika GET Status mengembalikan 404 setelah deadline asli lewat ditambah jeda pengaman satu menit. Koneksi gagal tidak dianggap sebagai 404 dan tidak memicu pelepasan stok.
+
+Status pembayaran direkonsiliasi oleh polling widget dan webhook. Belum ada CLI atau scheduler rekonsiliasi massal di backend Go. Script `apps/api/scripts/reconcile-payments.ts` terikat pada implementasi Hono lama dan bukan prosedur operasional untuk API Go. Jika status merchant masih tidak dapat dipastikan, reservasi tetap ditahan dan perlu pemeriksaan operator. Jangan membuat order pengganti berdasarkan timeout saja.
+
+Selama QR masih pending, keranjang terkunci. Setelah gagal atau kedaluwarsa terkonfirmasi, pelanggan dapat mengubah keranjang dan checkout ulang.
+
+### Webhook
+
+Atur Payment Notification URL merchant ke:
+
+```text
+https://API_DOMAIN/v1/webhooks/midtrans/client
+```
+
+Server memverifikasi signature SHA-512, lalu mengambil status otoritatif melalui GET Status. Notifikasi yang datang ganda atau terlambat tidak mengulang fulfillment atau mengembalikan order lunas ke pending. Kesalahan penyimpanan menghasilkan respons gagal sehingga dapat dicoba ulang.
+
+Lihat [HTTP(S) Notification / Webhooks Midtrans](https://docs.midtrans.com/docs/https-notification-webhooks).
+
+### Pengujian lokal
+
+Periksa unit test backend Go dan widget dari root repository:
+
+```powershell
+cd apps/api-go
+go test ./...
+cd ../..
+bun run --cwd ./apps/widget test
+```
+
+Perintah Go menjalankan test package yang tersedia saat ini; hasilnya bukan verifikasi end-to-end pembayaran Midtrans. Jangan menganggap laporan tes Hono historis di `PAYMENT_VERIFICATION.md` sebagai hasil pengujian backend Go.
+
+Untuk melihat komponen widget, jalankan dev server widget dan buka `/tests/qris-preview.html`. Halaman berlabel simulasi ini memakai gambar **bukan QR pembayaran** dan hanya tersedia saat development.
+
+### Sandbox merchant
+
+Sebelum pengujian dengan merchant sungguhan:
+
+1. Terapkan migrasi `00004_qris_payment_integrity.sql` dan `00005_widget_cart_integrity.sql` pada database yang dituju. Jalur billing langganan SaaS memerlukan migrasi `00006_subscription_payment_integrity.sql`.
+2. Konfigurasikan `MIDTRANS_IS_PRODUCTION=false` dan server key Sandbox yang valid di API.
+3. Pastikan QRIS aktif di merchant Midtrans dan Notification URL dapat dijangkau melalui HTTPS.
+4. Buat checkout, lalu masukkan URL QR ke simulator resmi yang ditautkan pada [Testing Payment on Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox).
+5. Periksa order menjadi paid serta reservasi stok dan log pembayaran tidak diproses dua kali saat webhook dikirim ulang.
+
+**Jangan membayar QR Sandbox menggunakan aplikasi bank atau uang sungguhan.** Gunakan simulator resmi Midtrans.
+
+Implementasi saat ini memakai satu konfigurasi merchant Midtrans dari environment server. Dukungan kredensial merchant terpisah untuk setiap tenant belum tersedia.

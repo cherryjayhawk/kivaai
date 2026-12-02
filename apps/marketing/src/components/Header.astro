@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+---
+<header class="site-header">
+  <div class="nav-wrap">
+    <a href="/" class="brand" aria-label="Kiva beranda"><span class="brand-symbol"><Icon name="spark" size={23} /></span>kiva<span class="brand-dot">.</span></a>
+    <nav class="desktop-nav" aria-label="Navigasi utama">
+      <a href="/#features">Produk <span>⌄</span></a>
+      <a href="/#how-it-works">Cara kerja</a>
+      <a href="/pricing">Harga</a>
+      <a href="/blog">Blog</a>
+      <a href="/fee-calculator">Kalkulator</a>
+      <a href="https://docs.kivaai.site">Dokumentasi <span>↗︎</span></a>
+    </nav>
+    <div class="nav-actions"><a class="login-link" href="https://app.kivaai.site/login">Masuk</a><a class="nav-cta" href="https://app.kivaai.site/login/signup">Mulai gratis <Icon size={16} /></a></div>
+    <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button>
+  </div>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Navigasi seluler" hidden>
+    <a href="/#features">Produk</a><a href="/#how-it-works">Cara kerja</a><a href="/pricing">Harga</a><a href="https://docs.kivaai.site">Dokumentasi</a><a href="https://app.kivaai.site/login">Masuk</a>
+  </nav>
+</header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = document.querySelector<HTMLElement>('#mobile-nav');
+  function closeMenu() { if (!toggle || !menu) return; menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.setAttribute('aria-label', 'Buka menu'); }
+  toggle?.addEventListener('click', () => { if (!menu) return; const opening = menu.hidden; menu.hidden = !opening; toggle.setAttribute('aria-expanded', String(opening)); toggle.setAttribute('aria-label', opening ? 'Tutup menu' : 'Buka menu'); });
+  menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && menu && !menu.hidden) { closeMenu(); toggle?.focus(); } });
+</script>
+<style>
+  .site-header{position:sticky;top:0;z-index:50;background:#ffffff;border-bottom:1px solid #dddddd;color:#222222}.nav-wrap{max-width:1200px;height:84px;margin:auto;padding:0 30px;display:flex;align-items:center;justify-content:space-between;gap:28px}.brand{display:flex;align-items:center;font-size:32px;font-weight:750;letter-spacing:-1.8px;text-decoration:none;color:#222222}.brand-symbol{display:grid;place-items:center;background:#ff385c;color:white;border-radius:10px;width:34px;height:34px;margin-right:9px}.brand-dot{color:#ff385c}.desktop-nav,.nav-actions{display:flex;align-items:center;gap:30px;font-size:13px;font-weight:550}.desktop-nav a:hover,.login-link:hover{color:#e00b41}.desktop-nav span{margin-left:4px;color:#6a6a6a}.nav-actions{gap:23px}.nav-cta{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:16px;background:#ff385c;color:white;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:500;transition:background .18s}.nav-cta:hover{background:#e00b41}.menu-toggle{flex-shrink:0;display:none;width:44px;height:44px;border:1px solid #dddddd;border-radius:8px;place-content:center;gap:6px;background:#fff}.menu-toggle span{width:20px;height:2px;background:#222222}.mobile-nav:not([hidden]){display:grid;padding:12px 24px 24px;gap:0;background:#fff}.mobile-nav a{padding:13px 0;border-bottom:1px solid #ebebeb;color:#222}.mobile-nav[hidden]{display:none}@media(max-width:850px){.desktop-nav{display:none}.nav-wrap{height:72px;padding:0 22px;gap:15px}.nav-actions{margin-left:auto}.menu-toggle{display:grid}}@media(max-width:480px){.login-link{display:none}.nav-cta{gap:9px;padding:10px 12px;font-size:12px}.brand{font-size:28px}}
+@media(max-width:380px){.nav-wrap{padding:0 16px;gap:10px}.brand{font-size:25px}.brand-symbol{width:29px;height:29px;margin-right:6px}.nav-cta{padding:10px;font-size:12px}}
+</style>

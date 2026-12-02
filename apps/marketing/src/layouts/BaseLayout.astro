@@ -1,0 +1,51 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  theme?: 'light' | 'dark';
+}
+
+const { title, description = 'Kiva - AI Sales Agent untuk Toko Online Indonesia', ogImage, theme = 'light' } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title} | Kiva</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {ogImage && <meta property="og:image" content={ogImage} />}
+  <meta property="og:url" content="https://kiva.id" />
+  <meta name="theme-color" content={theme === 'light' ? '#ffffff' : '#222222'} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style is:global>
+    @import 'tailwindcss';
+    
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      --kiva-primary: #ff385c;
+      --kiva-primary-active: #e00b41;
+      --kiva-ink: #222222;
+      --kiva-body: #3f3f3f;
+      --kiva-muted: #6a6a6a;
+      --kiva-hairline: #dddddd;
+      --kiva-soft: #f7f7f7;
+      background-color: #ffffff;
+      color: var(--kiva-ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    body[data-theme='dark'] { background: #ffffff; color: var(--kiva-ink); }
+    :focus-visible { outline: 2px solid var(--kiva-ink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body data-theme={theme} class="min-h-screen flex flex-col font-sans antialiased">
+  <slot />
+</body>
+</html>

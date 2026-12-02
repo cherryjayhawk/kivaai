@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="footer-main">
+    <div class="footer-brand"><a href="/" class="wordmark"><Icon name="spark" size={28} /> kiva.</a><p>Percakapan yang lebih berarti.<br />Bisnis yang terus bertumbuh.</p><span class="made">Dibuat untuk bisnis Indonesia <span>●</span></span></div>
+    <div><h2>Produk</h2><a href="/#features">AI Sales Agent</a><a href="/#features">Conversational CRM</a><a href="/pricing">Harga</a><a href="/fee-calculator">Kalkulator penghematan</a></div>
+    <div><h2>Pelajari</h2><a href="/#how-it-works">Cara kerja</a><a href="https://docs.kivaai.site">Dokumentasi ↗</a><a href="/blog">Blog</a><a href="/#faq">Pertanyaan umum</a></div>
+    <div><h2>Mulai dengan Kiva</h2><a href="https://app.kivaai.site/login/signup">Buat akun gratis ↗</a><a href="https://app.kivaai.site/login">Masuk ke dashboard</a><a href="/#demo">Jelajahi demo</a></div>
+  </div>
+  <div class="footer-bottom"><span>© {year} Kiva. All rights reserved.</span><span><Icon name="globe" size={14} /> Indonesia · Bahasa Indonesia</span></div>
+</footer>
+<style>
+.site-footer{color:#3f3f3f;background:#ffffff;border-top:1px solid #dddddd;padding:60px 30px 24px;font-size:13px}.footer-main{grid-template-columns:1.7fr 1fr 1fr 1fr;gap:40px;max-width:1140px;margin:auto;display:grid}.wordmark{color:#222222;letter-spacing:-1.5px;align-items:center;gap:7px;font-size:31px;font-weight:750;display:flex}.wordmark svg{color:#ff385c}.footer-brand p{margin:15px 0 20px;line-height:1.8;color:#6a6a6a}.made{font-size:11px;color:#6a6a6a}.made span{color:#ff385c;margin-left:5px}.footer-main h2{color:#222222;margin:8px 0 20px;font-size:12px;font-weight:650}.footer-main>div>a:not(.wordmark){margin-bottom:14px;display:block;color:#222222}.footer-main a:hover{color:#e00b41}.footer-bottom{border-top:1px solid #ebebeb;justify-content:space-between;max-width:1140px;margin:46px auto 0;padding-top:24px;font-size:11px;display:flex;color:#6a6a6a}.footer-bottom>span:last-child{align-items:center;gap:7px;display:flex}@media(max-width:700px){.footer-main{grid-template-columns:1fr 1fr;gap:28px}.footer-brand{grid-column:1/-1}.footer-bottom{flex-wrap:wrap;gap:18px}}
+</style>

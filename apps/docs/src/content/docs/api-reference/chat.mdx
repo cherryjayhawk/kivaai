@@ -1,0 +1,45 @@
+---
+title: Chat API
+description: Endpoint untuk mengirim pesan ke AI agent.
+---
+
+Endpoint ini digunakan untuk mengirim pesan teks ke agen AI dan mendapatkan balasan.
+
+### `POST /v1/chat`
+
+#### Request
+**Headers**
+- `Authorization`: `Bearer <jwt>`
+- `X-Fingerprint`: String identifier perangkat pengguna
+
+**Body**
+```json
+{
+  "message": "string"
+}
+```
+
+#### Response
+```json
+{
+  "message": "string",
+  "toolCalls": [
+    {
+      "name": "string",
+      "result": {}
+    }
+  ],
+  "sessionId": "string"
+}
+```
+
+#### Penjelasan Tool Calls
+AI agent dapat memanggil fungsi tambahan (tools) secara otomatis:
+- `searchProducts`: Mencari produk dalam katalog penyewa.
+- `addToCart`: Menambahkan produk ke keranjang pengguna.
+- `checkout`: Memproses pembayaran atau membuat tagihan.
+- `searchDocs`: Mencari informasi dari dokumen yang diunggah (RAG).
+
+#### Limitasi
+- **Rate Limit**: Maksimal 20 pesan per menit.
+- **Quota**: Mengembalikan status `402 Payment Required` jika kuota pesan penyewa habis.

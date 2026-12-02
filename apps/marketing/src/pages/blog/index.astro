@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<BaseLayout title="Blog | Kiva" description="Insight, panduan, dan tips e-commerce DTC di Indonesia.">
+  <Header />
+  <main class="flex-1 py-20">
+    <div class="container mx-auto px-4 max-w-5xl">
+      <div class="text-center mb-16">
+        <h1 class="text-4xl md:text-5xl font-bold mb-6">Blog Kiva</h1>
+        <p class="text-xl" style="color:#6a6a6a">Segera hadir — tips, tutorial, dan insight tentang e-commerce DTC di Indonesia.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 opacity-60 pointer-events-none">
+        <div class="border rounded-2xl overflow-hidden grayscale" style="background:#ffffff;border-color:#dddddd">
+          <div class="h-48" style="background:#f2f2f2"></div>
+          <div class="p-6"><div class="text-sm font-medium mb-2" style="color:#ff385c">E-commerce</div><h3 class="text-xl font-bold mb-3 line-clamp-2">Mengapa DTC Lebih Menguntungkan</h3><p class="text-sm line-clamp-3" style="color:#6a6a6a">Membangun brand Anda sendiri dengan strategi Direct-to-Consumer memberikan kontrol penuh terhadap margin profit dan data pelanggan.</p></div>
+        </div>
+        <div class="border rounded-2xl overflow-hidden grayscale" style="background:#ffffff;border-color:#dddddd">
+          <div class="h-48" style="background:#f2f2f2"></div>
+          <div class="p-6"><div class="text-sm font-medium mb-2" style="color:#ff385c">Pembayaran</div><h3 class="text-xl font-bold mb-3 line-clamp-2">Panduan QRIS untuk Toko Online</h3><p class="text-sm line-clamp-3" style="color:#6a6a6a">Cara mengintegrasikan pembayaran QRIS untuk proses checkout instan yang meningkatkan konversi penjualan Anda.</p></div>
+        </div>
+        <div class="border rounded-2xl overflow-hidden grayscale" style="background:#ffffff;border-color:#dddddd">
+          <div class="h-48" style="background:#f2f2f2"></div>
+          <div class="p-6"><div class="text-sm font-medium mb-2" style="color:#ff385c">AI &amp; Otomatisasi</div><h3 class="text-xl font-bold mb-3 line-clamp-2">AI Agent vs Chatbot Tradisional</h3><p class="text-sm line-clamp-3" style="color:#6a6a6a">Mengapa rule-based chatbot sudah usang dan bagaimana AI generatif mengubah cara bisnis berinteraksi dengan pelanggan.</p></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>

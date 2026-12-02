@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiva Widget Test Page</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+    header {
+      background: white;
+      padding: 20px 40px;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    header h1 { font-size: 24px; }
+    header p { color: #666; margin-top: 4px; }
+    main { padding: 40px; max-width: 800px; }
+    .product-card {
+      background: white;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .product-card h3 { font-size: 18px; margin-bottom: 8px; }
+    .product-card .price { color: #10b981; font-weight: 600; font-size: 20px; }
+    .product-card .desc { color: #666; margin-top: 8px; font-size: 14px; }
+    .info-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    .info-box code {
+      background: #dbeafe;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    #events-log {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 16px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 24px;
+    }
+    #events-log .event { margin-bottom: 4px; }
+    #events-log .event .time { color: #6a9955; }
+    #events-log .event .type { color: #569cd6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛍️ Toko Demo Kiva</h1>
+    <p>Contoh halaman toko dengan widget Kiva terintegrasi</p>
+  </header>
+
+  <main>
+    <div class="info-box">
+      <strong>ℹ️ Cara Kerja:</strong><br>
+      Halaman ini memuat widget chat Kiva di sudut kanan bawah.
+      Klik tombol chat untuk mulai percakapan dengan AI agent.
+      Coba tanya: <code>"Ada produk apa saja?"</code> atau <code>"Checkout pakai QRIS"</code>
+    </div>
+
+    <h2 style="margin-bottom: 16px;">Produk Kami</h2>
+
+    <div class="product-card">
+      <h3>Serum Vitamin C Brightening</h3>
+      <div class="price">Rp 189.000</div>
+      <div class="desc">Serum pencerah wajah dengan Vitamin C 15% dan Niacinamide.</div>
+    </div>
+
+    <div class="product-card">
+      <h3>Moisturizer Hydrating Gel</h3>
+      <div class="price">Rp 145.000</div>
+      <div class="desc">Pelembab gel ringan dengan Hyaluronic Acid.</div>
+    </div>
+
+    <div class="product-card">
+      <h3>Sunscreen SPF 50+ PA++++</h3>
+      <div class="price">Rp 165.000</div>
+      <div class="desc">Tabir surya hybrid dengan perlindungan maksimal.</div>
+    </div>
+
+    <h3 style="margin-top: 32px;">📡 Widget Events</h3>
+    <div id="events-log">
+      <div class="event"><span class="time">[waiting]</span> Menunggu event dari widget...</div>
+    </div>
+  </main>
+
+  <!--
+    KIVA WIDGET — Development Mode
+
+    1. Jalankan: bun run dev (dari root monorepo)
+    2. Widget: http://localhost:3003
+    3. API:    http://localhost:3002
+    4. Ganti YOUR_API_KEY_HERE dengan key dari Dashboard > Settings > Keamanan
+  -->
+  <iframe
+    id="kiva-widget"
+    src="http://localhost:3003/?apiKey=pk_live_09e668c5f97b8e3803161f2707fd3877de9602643ee9500a&position=bottom-right&color=%2310b981&apiBaseUrl=http%3A%2F%2Flocalhost%3A3002"
+    style="
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 400px;
+      height: 600px;
+      border: none;
+      z-index: 9999;
+    "
+    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"
+  ></iframe>
+
+
+    <!--Production mode — uncomment this and remove the iframe above:-->
+
+    <!--<script
+      src="https://cdn.kiva.id/widget/v1/loader.js"
+      data-api-key="YOUR_API_KEY_HERE"
+      data-launcher-position="bottom-right"
+      data-primary-color="#10b981"
+      async defer
+    ></script>-->
+
+
+  <script>
+    const log = document.getElementById('events-log');
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'WIDGET_EVENT') {
+        const time = new Date().toLocaleTimeString('id-ID');
+        const div = document.createElement('div');
+        div.className = 'event';
+        div.innerHTML = `<span class="time">[${time}]</span> <span class="type">${e.data.event}</span> ${JSON.stringify(e.data.payload || {})}`;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      }
+    });
+  </script>
+</body>
+</html>

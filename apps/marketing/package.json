@@ -1,0 +1,22 @@
+{
+  "name": "@kiva/marketing",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "type-check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^7.1.6",
+    "@astrojs/sitemap": "latest",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/vite": "^4.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "latest",
+    "typescript": "^5.8.0"
+  }
+}

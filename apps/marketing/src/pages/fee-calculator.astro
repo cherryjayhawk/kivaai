@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout title="Kalkulator Biaya | Kiva" description="Hitung penghematan Anda dengan berjualan Direct-to-Consumer (DTC) menggunakan Kiva dibandingkan marketplace.">
+  <Header />
+  <main class="flex-1 py-20" style="color:#222222">
+    <div class="container mx-auto px-4 max-w-5xl">
+      <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold mb-4">Kalkulator Penghematan DTC</h1>
+        <p style="color:#6a6a6a">Bandingkan margin profit Anda berjualan di marketplace versus Direct-to-Consumer (DTC) dengan Kiva.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-4 border rounded-2xl p-6" style="background:#ffffff;border-color:#dddddd">
+          <h2 class="text-xl font-semibold mb-6">Parameter Penjualan</h2>
+          <form id="calculatorForm" class="space-y-5">
+            <div><label class="block text-sm font-medium mb-2" style="color:#3f3f3f">Kategori Produk</label><select id="category" class="w-full border rounded-lg px-4 py-3 focus:outline-none focus:border-[#222222] bg-[#f7f7f7] border-[#dddddd] text-[#222222]"><option value="15">Elektronik (15%)</option><option value="20">Fashion (20%)</option><option value="18">Makanan (18%)</option><option value="25">Kecantikan (25%)</option><option value="15">Lainnya (15%)</option></select></div>
+            <div><label class="block text-sm font-medium mb-2" style="color:#3f3f3f">Harga Rata-rata Produk (Rp)</label><input type="number" id="price" value="150000" min="1000" class="w-full border rounded-lg px-4 py-3 focus:outline-none focus:border-[#222222] bg-[#f7f7f7] border-[#dddddd] text-[#222222]"></div>
+            <div><label class="block text-sm font-medium mb-2" style="color:#3f3f3f">Volume Penjualan / Bulan</label><input type="number" id="volume" value="500" min="1" class="w-full border rounded-lg px-4 py-3 focus:outline-none focus:border-[#222222] bg-[#f7f7f7] border-[#dddddd] text-[#222222]"></div>
+            <button type="button" id="btnCalculate" class="w-full bg-[#ff385c] hover:bg-[#e00b41] text-white font-medium py-3 rounded-lg transition-all shadow-lg shadow-[#ff385c]/20 mt-4">Hitung Profit</button>
+          </form>
+        </div>
+        <div class="lg:col-span-8 border rounded-2xl overflow-hidden" style="background:#ffffff;border-color:#dddddd">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-max">
+              <thead><tr style="background:#f7f7f7"><th class="p-6 font-medium" style="color:#6a6a6a">Komponen Biaya</th><th class="p-6 font-medium text-right border-x" style="color:#6a6a6a;border-color:#dddddd">Marketplace</th><th class="p-6 font-bold text-right" style="color:#ff385c;background:#fff0f3">Kiva (DTC)</th></tr></thead>
+              <tbody>
+                <tr style="border-top:1px solid #dddddd"><td class="p-6 text-sm" style="color:#3f3f3f">Total Omset</td><td class="p-6 font-semibold text-right" id="valOmsetMP">Rp 0</td><td class="p-6 font-semibold text-right" id="valOmsetKiva" style="background:#fff0f3">Rp 0</td></tr>
+                <tr style="border-top:1px solid #dddddd"><td class="p-6 text-sm" style="color:#3f3f3f"><div>Komisi Penjualan</div><div class="text-xs mt-1" id="lblCommissionRate" style="color:#6a6a6a">15%</div></td><td class="p-6 text-right" id="valCommissionMP" style="color:#c13515">- Rp 0</td><td class="p-6 text-right" id="valCommissionKiva" style="color:#24734a;background:#fff0f3">Rp 0 (0%)</td></tr>
+                <tr style="border-top:1px solid #dddddd"><td class="p-6 text-sm" style="color:#3f3f3f">Biaya Layanan/Admin</td><td class="p-6 text-right" id="valAdminMP" style="color:#c13515">- Rp 0</td><td class="p-6 text-right" id="valAdminKiva" style="color:#c13515;background:#fff0f3">- Rp 0</td></tr>
+                <tr style="border-top:1px solid #dddddd"><td class="p-6 text-sm" style="color:#3f3f3f">Biaya Subsidi Ongkir</td><td class="p-6 text-right" id="valShippingMP" style="color:#c13515">- Rp 0</td><td class="p-6 text-right" id="valShippingKiva" style="color:#24734a;background:#fff0f3">Rp 0</td></tr>
+                <tr style="border-top:1px solid #dddddd"><td class="p-6 text-sm" style="color:#3f3f3f">Biaya Payment Gateway (1.5%)</td><td class="p-6 text-right" style="color:#6a6a6a">Termasuk</td><td class="p-6 text-right" id="valPgKiva" style="color:#c13515;background:#fff0f3">- Rp 0</td></tr>
+                <tr style="border-top:1px solid #dddddd;background:#f7f7f7"><td class="p-6 font-bold text-lg">Profit Bersih</td><td class="p-6 font-bold text-lg text-right" id="valProfitMP">Rp 0</td><td class="p-6 font-bold text-lg text-right" id="valProfitKiva" style="color:#ff385c;background:#fff0f3">Rp 0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-6 border-t" style="background:#fff0f3;border-color:#ff385c">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4"><div><h3 class="font-semibold text-lg">Potensi Ekstra Profit Anda:</h3><p class="text-sm" style="color:#3f3f3f">Beralih ke Kiva DTC sekarang dan simpan lebih banyak margin Anda.</p></div><div class="text-3xl font-extrabold" id="valDifference" style="color:#24734a">+ Rp 0</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  function formatCurrency(num: number): string {
+    return 'Rp ' + num.toLocaleString('id-ID');
+  }
+
+  function calculate() {
+    const categorySelect = document.getElementById('category') as HTMLSelectElement;
+    const priceInput = document.getElementById('price') as HTMLInputElement;
+    const volumeInput = document.getElementById('volume') as HTMLInputElement;
+
+    const commissionRate = parseFloat(categorySelect.value) / 100;
+    const price = parseFloat(priceInput.value);
+    const volume = parseInt(volumeInput.value);
+
+    document.getElementById('lblCommissionRate')!.textContent = `${categorySelect.value}%`;
+    const totalOmset = price * volume;
+    const mpCommission = totalOmset * commissionRate;
+    const mpAdmin = volume * 2000;
+    const mpShipping = totalOmset * 0.04;
+    const mpProfit = totalOmset - mpCommission - mpAdmin - mpShipping;
+
+    let kivaPlanFee = 0;
+    if (volume > 2000) kivaPlanFee = 2499000;
+    else if (volume > 500) kivaPlanFee = 899000;
+    else if (volume > 50) kivaPlanFee = 299000;
+    const kivaPgFee = totalOmset * 0.015;
+    const kivaProfit = totalOmset - kivaPlanFee - kivaPgFee;
+    const difference = kivaProfit - mpProfit;
+
+    document.getElementById('valOmsetMP')!.textContent = formatCurrency(totalOmset);
+    document.getElementById('valOmsetKiva')!.textContent = formatCurrency(totalOmset);
+    document.getElementById('valCommissionMP')!.textContent = '- ' + formatCurrency(mpCommission);
+    document.getElementById('valAdminMP')!.textContent = '- ' + formatCurrency(mpAdmin);
+    document.getElementById('valAdminKiva')!.textContent = '- ' + formatCurrency(kivaPlanFee) + ' (SaaS)';
+    document.getElementById('valShippingMP')!.textContent = '- ' + formatCurrency(mpShipping);
+    document.getElementById('valPgKiva')!.textContent = '- ' + formatCurrency(kivaPgFee);
+    document.getElementById('valProfitMP')!.textContent = formatCurrency(mpProfit);
+    document.getElementById('valProfitKiva')!.textContent = formatCurrency(kivaProfit);
+
+    const diffEl = document.getElementById('valDifference')!;
+    if (difference >= 0) {
+      diffEl.textContent = '+ ' + formatCurrency(difference);
+      diffEl.style.color = '#24734a';
+    } else {
+      diffEl.textContent = formatCurrency(difference);
+      diffEl.style.color = '#c13515';
+    }
+  }
+
+  document.getElementById('btnCalculate')!.addEventListener('click', calculate);
+  document.addEventListener('DOMContentLoaded', calculate);
+</script>

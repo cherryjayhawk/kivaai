@@ -1,0 +1,54 @@
+---
+title: Webhooks
+description: Panduan konfigurasi webhook Midtrans.
+---
+
+Webhook digunakan untuk menerima notifikasi asinkron dari Midtrans ketika terjadi perubahan status transaksi. Anda harus mengatur URL webhook Kiva di Dashboard Midtrans Anda.
+
+### Endpoint Webhook
+
+- **Client Webhooks (Pembayaran Pesanan Toko):**
+  `https://api.kiva.id/v1/webhooks/midtrans/client`
+
+- **SaaS Webhooks (Pembayaran Tagihan Langganan Kiva):**
+  `https://api.kiva.id/v1/webhooks/midtrans/saas`
+
+### Keamanan: Verifikasi Signature
+Sistem Kiva memverifikasi setiap notifikasi yang masuk dari Midtrans menggunakan mekanisme hashing `SHA-512` dari string gabungan:
+`order_id + status_code + gross_amount + server_key`
+
+### Idempotency
+Untuk menghindari pemrosesan notifikasi ganda, server Kiva selalu mengecek status transaksi terbaru di database atau secara langsung menanyakan (GET) ke API Midtrans sebelum melakukan pembaruan pesanan.
+
+### Contoh Payload Notifikasi
+
+#### Settlement (Berhasil)
+```json
+{
+  "transaction_time": "2024-01-01 10:00:00",
+  "transaction_status": "settlement",
+  "transaction_id": "abc-123",
+  "status_message": "midtrans payment notification",
+  "status_code": "200",
+  "signature_key": "...",
+  "payment_type": "qris",
+  "order_id": "order-id-1",
+  "gross_amount": "150000.00",
+  "fraud_status": "accept"
+}
+```
+
+#### Expire (Kedaluwarsa)
+```json
+{
+  "transaction_status": "expire",
+  "status_code": "407",
+  "order_id": "order-id-1",
+  "gross_amount": "150000.00"
+}
+```
+
+### Konfigurasi di Dashboard Midtrans
+1. Buka Dashboard Midtrans dan masuk ke **Settings > Configuration**.
+2. Masukkan URL Webhook Client di kolom **Payment Notification URL**.
+3. Simpan perubahan. Pastikan Anda melakukan pengaturan ini untuk *Sandbox* maupun *Production*.

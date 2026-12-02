@@ -1,0 +1,23 @@
+{
+  "name": "@kiva/widget",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "bun test tests/payment-poller.test.ts",
+    "dev": "vite",
+    "build": "vite build",
+    "build:loader": "vite build --config vite.loader.config.ts",
+    "build:all": "bun run build && bun run build:loader",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "solid-js": "^1.9.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vite-plugin-solid": "^2.11.0"
+  }
+}

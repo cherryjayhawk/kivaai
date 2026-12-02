@@ -1,0 +1,39 @@
+---
+title: Memulai dengan Kiva
+description: Panduan cepat untuk memulai menggunakan Kiva AI Commerce Assistant.
+---
+
+Apa itu Kiva? Kiva adalah AI sales agent untuk toko online Indonesia yang membantu Anda melayani pelanggan, menjawab pertanyaan, dan memproses transaksi secara otomatis.
+
+## Langkah-langkah Memulai
+
+### Langkah 1: Buat Akun
+Buat akun baru di [dashboard.kiva.id](https://dashboard.kiva.id).
+
+### Langkah 2: Tambahkan Produk Pertama
+Tambahkan produk yang ingin Anda jual melalui dashboard atau menggunakan [Products API](/api-reference/products).
+
+### Langkah 3: Upload Dokumen FAQ/Kebijakan
+Unggah dokumen berisi FAQ (Pertanyaan yang Sering Diajukan) atau kebijakan toko Anda agar agent AI dapat menggunakan informasi tersebut (RAG) saat menjawab pelanggan.
+
+### Langkah 4: Dapatkan API Key
+Buka halaman **Settings > Keamanan** di dashboard dan dapatkan API key Anda (dimulai dengan `pk_live_` atau `pk_test_`).
+
+### Langkah 5: Pasang Widget di Situs
+Tambahkan snippet berikut ke dalam HTML situs Anda sebelum tag penutup `</body>`:
+
+```html
+<script 
+  src="https://cdn.kiva.id/widget/v1/loader.js" 
+  data-api-key="pk_live_YOUR_API_KEY" 
+  data-launcher-position="bottom-right"
+  data-primary-color="#e94362"
+  async 
+  defer
+></script>
+```
+
+### Langkah Selanjutnya
+- Lihat [Referensi API](/api-reference/session) untuk integrasi lebih lanjut.
+- Pelajari cara [Integrasi QRIS](/integration/qris) untuk menerima pembayaran.
+

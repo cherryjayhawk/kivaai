@@ -1,0 +1,21 @@
+{
+  "name": "@kiva/db",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "db:push": "bunx supabase db push",
+    "db:migrate": "bun run db:push",
+    "db:generate-types": "bunx supabase gen types typescript --linked > src/types.ts",
+    "db:reset": "bunx supabase db reset"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.0"
+  }
+}
